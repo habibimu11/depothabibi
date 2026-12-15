@@ -79,7 +79,9 @@ export async function createOrder(order){
         customer_phone: payload.customer_phone,
         customer_address: payload.customer_address,
         fulfillment: payload.fulfillment,
-        notes: payload.notes
+        notes: payload.notes,
+        payment_method: payload.payment_method,
+        payment_status: payload.payment_status
       },
       p_items: items.map(i=>({product_id:i.product_id,quantity:Number(i.quantity)}))
     });

@@ -44,8 +44,8 @@ create table if not exists public.orders (
   fulfillment text not null default 'delivery' check (fulfillment in ('delivery','pickup')),
   notes text,
   status text not null default 'Baru' check (status in ('Baru','Dikonfirmasi','Diproses','Siap Diantar','Selesai','Dibatalkan')),
-  payment_method text not null default 'Tunai' check (payment_method in ('Tunai','Transfer','Belum dibayar')),
-  payment_status text not null default 'Belum Dibayar' check (payment_status in ('Belum Dibayar','Lunas')),
+  payment_method text not null default 'Tunai' check (payment_method in ('Tunai','Transfer','Belum dibayar','QRIS','COD')),
+  payment_status text not null default 'Belum Dibayar' check (payment_status in ('Belum Dibayar','Lunas','Menunggu Pembayaran','Bayar Saat Diterima')),
   source text not null default 'online' check (source in ('online','admin')),
   subtotal numeric(14,2) not null default 0,
   total numeric(14,2) not null default 0,
@@ -188,7 +188,7 @@ begin
     v_order_id, v_code, trim(p_order->>'customer_name'), trim(p_order->>'customer_phone'),
     coalesce(p_order->>'customer_address',''),
     case when p_order->>'fulfillment' = 'pickup' then 'pickup' else 'delivery' end,
-    coalesce(p_order->>'notes',''), 'Baru', 'Belum dibayar', 'Belum Dibayar', 'online', 0, 0
+    coalesce(p_order->>'notes',''), 'Baru', coalesce(p_order->>'payment_method','COD'), coalesce(p_order->>'payment_status','Belum Dibayar'), 'online', 0, 0
   );
 
   for v_item in select value from jsonb_array_elements(p_items)
@@ -216,6 +216,12 @@ $$;
 revoke all on function public.create_public_order(jsonb,jsonb) from public;
 grant execute on function public.create_public_order(jsonb,jsonb) to anon, authenticated;
 
+
+-- Extend payment methods for ecommerce checkout (safe for existing installations).
+alter table public.orders drop constraint if exists orders_payment_method_check;
+alter table public.orders add constraint orders_payment_method_check check (payment_method in ('Tunai','Transfer','Belum dibayar','QRIS','COD'));
+alter table public.orders drop constraint if exists orders_payment_status_check;
+alter table public.orders add constraint orders_payment_status_check check (payment_status in ('Belum Dibayar','Lunas','Menunggu Pembayaran','Bayar Saat Diterima'));
 
 -- Public catalog images; only authenticated depot staff can upload or modify files.
 insert into storage.buckets (id, name, public)

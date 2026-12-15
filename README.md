@@ -93,3 +93,17 @@ Semua file aplikasi sengaja diletakkan langsung pada root repository agar mudah 
 - Kategori produk: Air Minum, Makanan, Minuman, Aksesoris Galon, dan Lainnya.
 
 **Catatan keamanan:** password `Admin123` pada versi ini adalah kunci tampilan di sisi browser (front-end), bukan autentikasi server yang aman; orang yang memahami kode aplikasi dapat melewatinya. Jangan gunakan sebagai satu-satunya pengamanan untuk data dan transaksi produksi. Untuk penggunaan online, aktifkan Supabase Authentication + Row Level Security dan batasi perubahan data di server. Password ini membuka antarmuka admin, tetapi bukan pengganti login Supabase untuk operasi tulis database. Upload foto di Supabase Storage juga tetap memerlukan sesi akun staf yang sah.
+
+
+## Pembaruan E-commerce
+- Pembeli dapat melihat katalog, memilih produk melalui tombol **Beli**, mengisi data penerima, lalu memilih pembayaran QRIS atau COD.
+- Admin membuka dashboard melalui tombol **Akses Admin** dengan password demo `Admin123`.
+- Admin dapat membuka menu **Pengaturan Pembayaran**, mengunggah gambar barcode QRIS, mengaktifkan QRIS, dan mengatur nama merchant.
+- Katalog mendukung berbagai jenis barang; kategori bawaan dapat dipilih saat menambahkan produk.
+- Logo DepotKu tersedia di `depotku-logo.png`.
+
+### Catatan penting sebelum produksi
+1. Password `Admin123` di aplikasi ini adalah gerbang tampilan sisi-klien, bukan autentikasi aman. Jangan gunakan untuk melindungi data sensitif atau operasi produksi. Aktifkan Supabase Auth dan role admin untuk keamanan sebenarnya.
+2. Foto QRIS pada paket ini disimpan di `localStorage` browser admin, sehingga belum otomatis tersinkron ke perangkat pelanggan lain. Untuk penggunaan online multi-perangkat, buat bucket Supabase Storage `payment-assets` dan tabel pengaturan pembayaran dengan kebijakan akses admin yang benar.
+3. Pesanan QRIS berstatus menunggu verifikasi; aplikasi tidak memverifikasi pembayaran otomatis. Admin perlu memeriksa mutasi/merchant sebelum menandai lunas. COD dibayar saat barang diterima.
+4. Jalankan ulang `supabase-schema.sql` pada proyek Supabase yang digunakan agar RPC menerima metode pembayaran yang dipilih.
